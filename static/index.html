@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PriceSense</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b1748'/%3E%3Cpath d='M6 9l7 7 5-4 8 10M26 16v6h-6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="#" class="logo" id="home-link" aria-label="PriceSense home">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <path d="M4 15.5V6a2 2 0 0 1 2-2h9.5L28 16.5 16.5 28z" fill="var(--marigold)"/>
+        <circle cx="10" cy="10" r="2.6" fill="var(--bg)"/>
+      </svg>
+      <span>PriceSense</span>
+    </a>
+    <label class="search">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="search" type="search" placeholder="Search boAt, serum, trimmer…" aria-label="Search products">
+    </label>
+    <div class="top-actions">
+      <button id="open-track" class="btn">Track a product</button>
+      <button id="open-import" class="btn quiet">Import prices</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Market view -->
+    <section id="market" class="market">
+      <h1 id="headline" class="headline">Loading your products…</h1>
+      <p id="subline" class="subline"></p>
+
+      <div class="toolbar">
+        <div id="categories" class="categories" role="tablist" aria-label="Categories"></div>
+        <label class="sort">Sort by
+          <select id="sort">
+            <option value="drop">Biggest price drop this week</option>
+            <option value="discount">Biggest discount vs MRP</option>
+            <option value="sentiment">Best reviewed</option>
+            <option value="price-asc">Price, low to high</option>
+            <option value="price-desc">Price, high to low</option>
+            <option value="name">Name</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="grid" class="grid"></div>
+      <p id="grid-empty" class="empty-note" hidden>No products match. Try another search or category.</p>
+    </section>
+
+    <!-- Detail view -->
+    <section id="detail" class="detail" hidden>
+      <button id="back" class="back">Back to all products</button>
+
+      <div class="hero">
+        <div class="hero-id">
+          <p id="d-crumbs" class="crumbs"></p>
+          <h1 id="d-name"></h1>
+          <p id="d-origin" class="origin-note"></p>
+          <div class="hero-actions">
+            <a id="d-url" class="btn quiet" target="_blank" rel="noopener noreferrer">Open store page</a>
+            <button id="refresh-btn" class="btn quiet">Check price now</button>
+            <button id="delete-btn" class="btn ghost-danger">Stop tracking</button>
+          </div>
+        </div>
+        <div class="hero-price tag">
+          <span class="tag-hole" aria-hidden="true"></span>
+          <span id="d-mrp" class="mrp"></span>
+          <span id="d-price" class="big-price"></span>
+          <span id="d-off" class="stamp" hidden></span>
+          <span id="d-low" class="low-note"></span>
+        </div>
+      </div>
+
+      <div class="verdict">
+        <p id="advice" class="advice"></p>
+        <dl class="facts">
+          <div><dt>Last 30 days</dt><dd id="f-30"></dd></div>
+          <div><dt>Last 7 days</dt><dd id="f-7"></dd></div>
+          <div><dt>In <span id="f-h"></span> days</dt><dd id="f-fc"></dd></div>
+          <div><dt>Buyers feel</dt><dd id="f-sent"></dd></div>
+        </dl>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Price history and forecast</h2>
+          <p id="sim-note" class="sim-note" hidden>Includes simulated history</p>
+        </div>
+        <div class="chart-wrap"><canvas id="price-chart" aria-label="Price history chart" role="img"></canvas></div>
+        <p id="fc-method" class="fine"></p>
+      </section>
+
+      <div class="split">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>What reviewers say</h2>
+            <button id="reanalyze" class="btn small quiet">Re-analyse</button>
+          </div>
+          <div id="sent-body">
+            <div class="meter" aria-hidden="true">
+              <div class="meter-track"><span id="meter-dot" class="meter-dot"></span></div>
+              <div class="meter-scale"><span>Unhappy</span><span>Mixed</span><span>Happy</span></div>
+            </div>
+            <p id="sent-summary" class="summary"></p>
+            <div class="proscons">
+              <div><h3 class="h-pos">Liked</h3><ul id="pros"></ul></div>
+              <div><h3 class="h-neg">Disliked</h3><ul id="cons"></ul></div>
+            </div>
+            <p id="engine-label" class="fine"></p>
+          </div>
+          <p id="sent-empty" class="empty-note" hidden>No reviews yet. Add one below to get a sentiment reading.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Topics</h2></div>
+          <div id="aspects" class="aspects"></div>
+          <h3 class="dist-title">Review split</h3>
+          <div id="dist-bar" class="dist-bar"></div>
+          <div id="dist-legend" class="dist-legend"></div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Reviews <span id="rev-count" class="count"></span></h2></div>
+        <form id="review-form" class="review-form">
+          <select id="rv-rating" aria-label="Star rating"><option value="">Stars</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+          <input id="rv-body" placeholder="Paste or write a review" required maxlength="8000" aria-label="Review text">
+          <button type="submit" class="btn">Add review</button>
+        </form>
+        <ul id="reviews" class="reviews"></ul>
+      </section>
+    </section>
+  </main>
+
+  <!-- Track dialog -->
+  <dialog id="track-dialog" class="dialog">
+    <form id="track-form" method="dialog">
+      <h2>Track a product</h2>
+      <p class="fine">Paste a product page URL. Stores that publish schema.org product data work best. Amazon.in, Flipkart and most Shopify stores block trackers, so use Import prices for those.</p>
+      <input id="track-url" type="url" placeholder="https://…" required>
+      <p id="track-msg" class="form-msg" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn quiet" data-close>Cancel</button>
+        <button type="submit" id="track-btn" class="btn">Start tracking</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Import dialog -->
+  <dialog id="import-dialog" class="dialog wide">
+    <form id="import-form" method="dialog">
+      <h2>Import prices</h2>
+      <p class="fine">Paste JSON or CSV exported from an official source, such as the Amazon Product Advertising API or Flipkart Affiliate API. Each row needs <b>name</b> and <b>price</b>. Optional fields: id, brand, category, mrp, currency, url, image_url, ts.</p>
+      <textarea id="import-text" rows="9" spellcheck="false" placeholder='name,brand,category,mrp,price
+Airdopes 141 TWS Earbuds,boAt,Audio,4490,1199'></textarea>
+      <label class="file-pick">or choose a file <input id="import-file" type="file" accept=".json,.csv,text/csv,application/json"></label>
+      <p id="import-msg" class="form-msg" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn quiet" data-close>Cancel</button>
+        <button type="submit" id="import-btn" class="btn">Import</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

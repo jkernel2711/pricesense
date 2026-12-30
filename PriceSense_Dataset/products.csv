@@ -1,0 +1,39 @@
+﻿product_id,brand,product_name,category,mrp_inr,current_price_inr,discount_pct,lowest_price_120d_inr,highest_price_120d_inr,avg_rating,review_count
+1,boAt,Airdopes 141 TWS Earbuds,Audio,4490,1299,71.1,1099,1599,3.5,6
+2,boAt,Rockerz 450 Bluetooth Headphones,Audio,3990,1499,62.4,1399,1799,3.3,6
+3,Noise,Buds VS104 TWS Earbuds,Audio,3499,1099,68.6,999,1499,4.2,4
+4,OnePlus,Nord Buds 3 TWS,Audio,2999,2299,23.3,2099,2899,4.0,6
+5,Sony,WH-1000XM5 Noise Cancelling Headphones,Audio,34990,26990,22.9,19099,31399,4.0,6
+6,JBL,Tune 770NC Wireless Headphones,Audio,9999,6999,30.0,6799,9999,3.0,5
+7,Noise,ColorFit Pro 6 Smartwatch,Wearables,7999,4999,37.5,4999,7299,4.2,5
+8,boAt,Wave Sigma 3 Smartwatch,Wearables,7499,1199,84.0,1099,1499,3.2,4
+9,Fire-Boltt,Phoenix Ultra Smartwatch,Wearables,8999,1799,80.0,1799,2699,3.2,6
+10,Titan,Smart 3 AMOLED Smartwatch,Wearables,11995,7995,33.3,7099,10299,4.2,5
+11,Xiaomi,Redmi Note 14 5G (8GB/128GB),Smartphones,21999,17999,18.2,16099,19699,3.0,4
+12,Samsung,Galaxy M35 5G (6GB/128GB),Smartphones,24999,16999,32.0,16999,21899,3.0,5
+13,iQOO,Z9 5G (8GB/128GB),Smartphones,24999,19999,20.0,19799,24999,3.0,5
+14,Lava,Agni 3 5G (8GB/128GB),Smartphones,24999,20999,16.0,20599,23799,2.8,5
+15,Nothing,Phone (3a) (8GB/128GB),Smartphones,27999,24999,10.7,24199,27899,3.5,4
+16,Lenovo,IdeaPad Slim 3 Ryzen 5 Laptop,Laptops & Tablets,75890,52990,30.2,51699,70199,4.5,4
+17,HP,15s Core i5 13th Gen Laptop,Laptops & Tablets,62000,44990,27.4,43299,51299,4.5,4
+18,Apple,iPad 10th Gen Wi-Fi 64GB,Laptops & Tablets,34900,29900,14.3,27099,34900,4.2,5
+19,Prestige,Iris 750W Mixer Grinder,Home & Kitchen,5195,2799,46.1,2699,3399,2.6,5
+20,Philips,HL7756 750W Mixer Grinder,Home & Kitchen,6995,3599,48.5,3199,4199,4.6,5
+21,Pigeon,Amaze 1.5L Electric Kettle,Home & Kitchen,1295,599,53.7,569,729,4.4,5
+22,Butterfly,Smart 3-Burner Glass Gas Stove,Home & Kitchen,8950,3999,55.3,3799,4899,3.2,5
+23,Wakefit,Orthopedic Memory Foam Mattress (Queen),Home & Kitchen,24999,14499,42.0,14299,18299,4.0,5
+24,Milton,Thermosteel Flip Lid Flask 1L,Home & Kitchen,1500,899,40.1,799,999,4.0,6
+25,Minimalist,10% Niacinamide Face Serum 30ml,Beauty & Skincare,599,569,5.0,479,599,2.5,4
+26,Mamaearth,Onion Hair Oil 250ml,Beauty & Skincare,599,389,35.1,379,469,3.5,4
+27,Plum,Green Tea Pore Cleansing Face Wash,Beauty & Skincare,395,355,10.1,339,395,3.8,5
+28,SUGAR,Matte Attack Transferproof Lipstick,Beauty & Skincare,899,699,22.2,669,869,3.2,5
+29,Lakmé,9to5 Primer + Matte Foundation,Beauty & Skincare,650,520,20.0,519,650,3.5,4
+30,Philips,BT3221 Beard Trimmer,Grooming,1995,1299,34.9,1299,1699,4.2,4
+31,Beardo,Beard Growth Oil 50ml,Grooming,499,399,20.0,369,439,3.4,5
+32,The Man Company,Charcoal Face Wash 100ml,Grooming,349,299,14.3,289,349,4.7,3
+33,Campus,North Plus Running Shoes,Fashion & Footwear,2199,1499,31.8,1399,1999,4.0,6
+34,Levi's,511 Slim Fit Jeans,Fashion & Footwear,3599,1799,50.0,1599,2399,3.0,4
+35,Fabindia,Cotton Straight Kurta,Fashion & Footwear,1990,1990,0.0,1899,1990,2.2,4
+36,Bewakoof,Oversized Graphic T-Shirt,Fashion & Footwear,999,449,55.1,439,659,2.5,4
+37,Mokobara,The Transit Cabin Luggage,Travel,7999,5999,25.0,5199,7999,3.3,3
+38,Safari,Pentagon 55cm Cabin Trolley,Travel,6200,2599,58.1,2099,3099,4.0,4
