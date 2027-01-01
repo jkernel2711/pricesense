@@ -158,7 +158,7 @@ All settings are optional and live in `.env` (see `.env.example`).
 | Variable | Default | Meaning |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | unset | Enables LLM sentiment. You can use `ant auth login` instead. |
-| `TRACKER_MODEL` | `claude-opus-5-5` | Model used for sentiment |
+| `TRACKER_MODEL` | `claude-opus-5-5` | Language model used for sentiment |
 | `TRACKER_EFFORT` | `low` | `low`, `medium` or `high` |
 | `TRACKER_DB` | `data/tracker.db` | SQLite database path |
 | `TRACKER_SCRAPE_INTERVAL_MIN` | `360` | Re-scrape interval; `0` turns the scheduler off |

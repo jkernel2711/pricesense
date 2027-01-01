@@ -1,6 +1,6 @@
 """Review sentiment analysis.
 
-Primary engine: Claude (Anthropic API) with structured JSON output - per-review
+Primary engine: a language model (Anthropic API) with structured JSON output - per-review
 scores, aspect-level sentiment, pros/cons and a summary.
 
 Fallback engine: a small lexicon model with negation/intensifier handling, used
@@ -29,7 +29,7 @@ def label_for(score: float) -> str:
     return "mixed"
 
 
-# ====================================================================== Claude
+# ====================================================================== Language model
 
 _SCHEMA = {
     "type": "object",
@@ -134,9 +134,9 @@ def _analyze_with_claude(product_name: str, reviews: List[Dict[str, Any]]) -> Di
         fallbacks="default",
     )
     if response.stop_reason == "refusal":
-        raise RuntimeError("Claude declined to analyze these reviews")
+        raise RuntimeError("The model declined to analyze these reviews")
     if response.stop_reason == "max_tokens":
-        raise RuntimeError("Claude response was truncated (max_tokens)")
+        raise RuntimeError("The model response was truncated (max_tokens)")
     text = next(b.text for b in response.content if b.type == "text")
     data = json.loads(text)
 
@@ -304,7 +304,7 @@ def analyze(product_name: str, reviews: List[Dict[str, Any]],
             engine: str = "auto") -> Optional[Dict[str, Any]]:
     """Analyze reviews (dicts with id/rating/title/body). Returns None if no reviews.
 
-    engine: "auto" (Claude when configured, else lexicon), "claude", or "lexicon".
+    engine: "auto" (the language model when configured, else lexicon), "claude", or "lexicon".
     """
     reviews = [r for r in reviews if (r.get("body") or "").strip()]
     if not reviews:
@@ -319,7 +319,7 @@ def analyze(product_name: str, reviews: List[Dict[str, Any]],
         except Exception as exc:  # network, auth, refusal, schema - degrade gracefully
             if engine == "claude":
                 raise
-            log.warning("Claude sentiment failed, using lexicon fallback: %s", exc)
+            log.warning("Language model sentiment failed, using lexicon fallback: %s", exc)
     if result is None:
         result = _analyze_with_lexicon(batch)
     result["review_count"] = len(batch)
