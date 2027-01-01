@@ -37,7 +37,7 @@ class ImportIn(BaseModel):
 
 
 class SentimentIn(BaseModel):
-    engine: str = Field("auto", pattern="^(auto|claude|lexicon)$")
+    engine: str = Field("auto", pattern="^(auto|llm|lexicon)$")
 
 
 @app.on_event("startup")

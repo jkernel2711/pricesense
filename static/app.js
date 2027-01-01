@@ -317,9 +317,9 @@ function renderSentiment(s, reviews, engineAvail) {
     $("sent-summary").textContent = s.summary;
     $("pros").innerHTML = s.pros.map((x) => `<li>${esc(x)}</li>`).join("") || "<li>Nothing stood out.</li>";
     $("cons").innerHTML = s.cons.map((x) => `<li>${esc(x)}</li>`).join("") || "<li>Nothing stood out.</li>";
-    $("engine-label").textContent = s.engine.startsWith("claude")
-      ? `Analysed by the language model (${s.engine.slice(7)}) from ${s.review_count} reviews.`
-      : `Analysed by the offline word-list model from ${s.review_count} reviews.${engineAvail === "lexicon" ? " Add an Anthropic API key for language-model analysis." : ""}`;
+    $("engine-label").textContent = s.engine.startsWith("llm:")
+      ? `Analysed by the language model (${s.engine.slice(4)}) from ${s.review_count} reviews.`
+      : `Analysed by the offline word-list model from ${s.review_count} reviews.${engineAvail === "lexicon" ? " Set LLM_API_KEY and LLM_MODEL in .env for language-model analysis." : ""}`;
   }
 
   const pos = cssVar("--teal"), neg = cssVar("--vermilion"), mix = cssVar("--amber");

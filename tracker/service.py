@@ -106,7 +106,7 @@ def detail(pid: int) -> Dict[str, Any]:
         "events": events,
         "sentiment": db.get_sentiment(pid),
         "reviews": db.get_reviews(pid),
-        "sentiment_engine_available": "claude" if sentiment.claude_available() else "lexicon",
+        "sentiment_engine_available": "llm" if sentiment.llm_available() else "lexicon",
     }
 
 

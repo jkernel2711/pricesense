@@ -24,7 +24,7 @@ URL ──► scraper ──► SQLite ──► sentiment (LLM / lexicon fallba
 
 - **Python 3.9 or newer** (check with `python --version`)
 - Internet access for `pip install` and for scraping. The India catalogue works offline.
-- Optional: an Anthropic API key, for LLM sentiment. Without one, the app uses a built-in
+- Optional: an API key and model id for LLM sentiment. Without them, the app uses a built-in
   offline sentiment model.
 
 ## Setup
@@ -65,7 +65,7 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-This installs FastAPI, Uvicorn, Requests, BeautifulSoup, lxml, NumPy, the Anthropic SDK,
+This installs FastAPI, Uvicorn, Requests, BeautifulSoup, lxml, NumPy, the language-model client library,
 python-dotenv and pytest.
 
 ### 3. Configure (optional)
@@ -77,8 +77,9 @@ copy .env.example .env
 cp .env.example .env
 ```
 
-Open `.env` and set `ANTHROPIC_API_KEY` to use an LLM for sentiment. Every setting has a
-working default, so you can skip this step.
+Open `.env` and set `LLM_API_KEY` to your API key and `LLM_MODEL` to the model id you want to use.
+The model must support structured JSON output. If either value is empty, the app uses the
+offline sentiment model, so you can skip this step.
 
 ### 4. Load products
 
@@ -125,7 +126,7 @@ All 20 tests should pass.
 | Module | What it does |
 |---|---|
 | `tracker/scraper.py` | Fetches pages politely: it checks robots.txt, sends an honest User-Agent and waits between requests to the same host. It extracts data from **JSON-LD**, then **microdata**, then **OpenGraph meta**, and has a site adapter for `books.toscrape.com`. It reads name, price, currency, image, rating, availability and reviews. |
-| `tracker/sentiment.py` | An LLM (Anthropic API, structured JSON output) scores each review and extracts aspect sentiment, pros, cons and a summary. Refusals use a server-side fallback (`fallbacks: "default"`). If no credentials are set or the call fails, it falls back to a **lexicon model** that handles negation, intensifiers and common Hinglish words, so the app also works offline. |
+| `tracker/sentiment.py` | An LLM (structured JSON output) scores each review and extracts aspect sentiment, pros, cons and a summary. Refusals use a server-side fallback (`fallbacks: "default"`). If the API key or model is not set or the call fails, it falls back to a **lexicon model** that handles negation, intensifiers and common Hinglish words, so the app also works offline. |
 | `tracker/forecast.py` | Resamples prices to one per day and fits a damped-trend Holt model (grid-searched on one-step error). It returns a 14-day forecast with 80% intervals, 7- and 30-day change, a buy/wait hint and in-sample MAPE. |
 | `tracker/service.py` | Runs scrape → store → analyze, plus a background thread that re-scrapes every `TRACKER_SCRAPE_INTERVAL_MIN` minutes. |
 | `tracker/india.py` | India demo catalogue, review samples and the sale-event calendar. |
@@ -157,8 +158,8 @@ All settings are optional and live in `.env` (see `.env.example`).
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | unset | Enables LLM sentiment. You can use `ant auth login` instead. |
-| `TRACKER_MODEL` | `claude-opus-5-5` | Language model used for sentiment |
+| `LLM_API_KEY` | unset | API key for LLM sentiment. Set together with `LLM_MODEL`. |
+| `LLM_MODEL` | unset | Model id used for sentiment. The older `TRACKER_MODEL` name still works if `LLM_MODEL` is empty. |
 | `TRACKER_EFFORT` | `low` | `low`, `medium` or `high` |
 | `TRACKER_DB` | `data/tracker.db` | SQLite database path |
 | `TRACKER_SCRAPE_INTERVAL_MIN` | `360` | Re-scrape interval; `0` turns the scheduler off |
@@ -174,7 +175,7 @@ All settings are optional and live in `.env` (see `.env.example`).
 | GET | `/api/products/{id}` | product, history, forecast, sentiment, reviews |
 | POST | `/api/products/{id}/refresh` | re-scrape now |
 | POST | `/api/products/{id}/reviews` `{"reviews":[{"body","rating?","author?","title?"}]}` | add reviews manually |
-| POST | `/api/products/{id}/sentiment` `{"engine":"auto|claude|lexicon"}` | re-run analysis |
+| POST | `/api/products/{id}/sentiment` `{"engine":"auto|llm|lexicon"}` | re-run analysis |
 | POST | `/api/import` `{"text": "<json or csv>"}` | import prices from a feed |
 | GET | `/api/events` | ongoing and upcoming Indian sale events |
 | POST | `/api/refresh-all` | re-scrape every live product |

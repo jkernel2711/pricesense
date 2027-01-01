@@ -1,10 +1,10 @@
 """Review sentiment analysis.
 
-Primary engine: a language model (Anthropic API) with structured JSON output - per-review
+Primary engine: a language model with structured JSON output - per-review
 scores, aspect-level sentiment, pros/cons and a summary.
 
 Fallback engine: a small lexicon model with negation/intensifier handling, used
-when no Anthropic credentials are configured or the API call fails, so the app
+when no API key or model is configured or the API call fails, so the app
 always works offline.
 """
 import json
@@ -13,7 +13,7 @@ import math
 import re
 from typing import Any, Dict, List, Optional
 
-from . import config
+from . import config, llm_client
 
 log = logging.getLogger(__name__)
 
@@ -85,29 +85,11 @@ _SYSTEM = (
 )
 
 
-def claude_available() -> bool:
-    try:
-        import anthropic  # noqa: F401
-    except ImportError:
-        return False
-    import os
-    from pathlib import Path
-
-    # The SDK can also resolve an `ant auth login` profile; we only skip the network
-    # call when nothing at all is configured, and otherwise let the call decide.
-    return bool(
-        os.getenv("ANTHROPIC_API_KEY")
-        or os.getenv("ANTHROPIC_AUTH_TOKEN")
-        or os.getenv("ANTHROPIC_PROFILE")
-        or os.getenv("TRACKER_FORCE_CLAUDE")
-        or (Path.home() / ".config" / "anthropic").is_dir()
-    )
+def llm_available() -> bool:
+    return llm_client.available()
 
 
-def _analyze_with_claude(product_name: str, reviews: List[Dict[str, Any]]) -> Dict[str, Any]:
-    import anthropic
-
-    client = anthropic.Anthropic()
+def _analyze_with_llm(product_name: str, reviews: List[Dict[str, Any]]) -> Dict[str, Any]:
     payload = [
         {
             "id": r["id"],
@@ -121,18 +103,7 @@ def _analyze_with_claude(product_name: str, reviews: List[Dict[str, Any]]) -> Di
         f"Product: {product_name}\n\n"
         f"<reviews>\n{json.dumps(payload, ensure_ascii=False)}\n</reviews>"
     )
-    response = client.beta.messages.create(
-        model=config.MODEL,
-        max_tokens=16000,
-        system=_SYSTEM,
-        messages=[{"role": "user", "content": prompt}],
-        output_config={
-            "effort": config.EFFORT,
-            "format": {"type": "json_schema", "schema": _SCHEMA},
-        },
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
-    )
+    response = llm_client.request(prompt, _SYSTEM, _SCHEMA)
     if response.stop_reason == "refusal":
         raise RuntimeError("The model declined to analyze these reviews")
     if response.stop_reason == "max_tokens":
@@ -157,7 +128,7 @@ def _analyze_with_claude(product_name: str, reviews: List[Dict[str, Any]]) -> Di
             {"id": r["id"], "score": round(clamp(r["score"]), 3), "label": r["label"]}
             for r in data["reviews"]
         ],
-        "engine": f"claude:{response.model}",
+        "engine": f"llm:{response.model}",
     }
 
 
@@ -304,7 +275,7 @@ def analyze(product_name: str, reviews: List[Dict[str, Any]],
             engine: str = "auto") -> Optional[Dict[str, Any]]:
     """Analyze reviews (dicts with id/rating/title/body). Returns None if no reviews.
 
-    engine: "auto" (the language model when configured, else lexicon), "claude", or "lexicon".
+    engine: "auto" (the language model when configured, else lexicon), "llm", or "lexicon".
     """
     reviews = [r for r in reviews if (r.get("body") or "").strip()]
     if not reviews:
@@ -313,11 +284,11 @@ def analyze(product_name: str, reviews: List[Dict[str, Any]],
     batch = reviews[-MAX_REVIEWS_PER_CALL:]  # most recent reviews
 
     result = None
-    if engine == "claude" or (engine == "auto" and claude_available()):
+    if engine == "llm" or (engine == "auto" and llm_available()):
         try:
-            result = _analyze_with_claude(product_name, batch)
+            result = _analyze_with_llm(product_name, batch)
         except Exception as exc:  # network, auth, refusal, schema - degrade gracefully
-            if engine == "claude":
+            if engine == "llm":
                 raise
             log.warning("Language model sentiment failed, using lexicon fallback: %s", exc)
     if result is None:

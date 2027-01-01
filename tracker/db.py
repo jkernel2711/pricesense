@@ -274,4 +274,8 @@ def get_sentiment(pid: int) -> Optional[Dict[str, Any]]:
     if r:
         for k in _JSON_COLS:
             r[k] = json.loads(r[k] or "[]")
+        engine = r.get("engine") or ""
+        if ":" in engine:
+            # Older saved analyses used a different prefix for the same engine.
+            r["engine"] = "llm:" + engine.split(":", 1)[1]
     return r

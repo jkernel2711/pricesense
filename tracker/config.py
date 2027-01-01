@@ -14,7 +14,8 @@ DB_PATH = Path(os.getenv("TRACKER_DB", ROOT / "data" / "tracker.db"))
 if not DB_PATH.is_absolute():
     DB_PATH = ROOT / DB_PATH
 
-MODEL = os.getenv("TRACKER_MODEL", "claude-opus-5-5")
+# TRACKER_MODEL is the previous name of this setting.
+MODEL = os.getenv("LLM_MODEL") or os.getenv("TRACKER_MODEL", "")
 EFFORT = os.getenv("TRACKER_EFFORT", "low")
 SCRAPE_INTERVAL_MIN = float(os.getenv("TRACKER_SCRAPE_INTERVAL_MIN", "360"))
 HOST_DELAY_SEC = float(os.getenv("TRACKER_HOST_DELAY_SEC", "2.0"))
